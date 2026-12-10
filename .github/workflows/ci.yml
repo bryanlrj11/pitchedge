@@ -1,0 +1,60 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: pitchedge
+          POSTGRES_PASSWORD: ci-only-throwaway
+          POSTGRES_DB: pitchedge
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U pitchedge"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PITCHEDGE_DATABASE_URL: postgresql+psycopg://pitchedge:ci-only-throwaway@localhost:5432/pitchedge
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-python@v5.3.0
+        with:
+          python-version: "3.13"
+          cache: pip
+      - name: Install (CPU-only PyTorch)
+        run: pip install --extra-index-url https://download.pytorch.org/whl/cpu -e ".[dev]"
+      - name: Lint
+        run: ruff check src tests
+      - name: Types
+        run: mypy
+      - name: Tests (unit, integration on Postgres, small demo)
+        run: pytest -q
+
+  ui:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: ui
+    steps:
+      - uses: actions/checkout@v4.2.2
+      - uses: actions/setup-node@v4.1.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - name: Types and build
+        run: npm run build
+      - run: npm test

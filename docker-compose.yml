@@ -1,0 +1,57 @@
+# `docker compose up` builds the images, runs the whole pipeline once on a fresh made-up world,
+# then serves the API on :8100 and the screens on :5180. Copy .env.example to .env and fill it in first.
+name: pitchedge-showcase
+
+x-python: &python
+  build: { context: ., dockerfile: docker/python.Dockerfile }
+  image: pitchedge-showcase-python
+  environment:
+    PITCHEDGE_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:?set in .env}:${POSTGRES_PASSWORD:?set in .env}@db:5432/${POSTGRES_DB:?set in .env}
+    PITCHEDGE_PROVIDER_URL: http://provider:8200
+    PITCHEDGE_SEED: ${PITCHEDGE_SEED:-7}
+  volumes:
+    - artifacts:/data
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 2s
+      retries: 30
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+  # The made-up data provider, for running stages one at a time (`pitchedge collect` and so on).
+  provider:
+    <<: *python
+    command: ["sh", "-c", "pitchedge simulate && pitchedge provider"]
+    ports: ["8200:8200"]
+
+  # One-shot: simulate, collect (twice, with a clock step), ingest, check, features, train, evaluate.
+  pipeline:
+    <<: *python
+    command: ["pitchedge", "demo"]
+    depends_on:
+      db: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    <<: *python
+    command: ["pitchedge", "serve"]
+    ports: ["8100:8100"]
+    depends_on:
+      pipeline: { condition: service_completed_successfully }
+
+  ui:
+    build: { context: ./ui, dockerfile: ../docker/ui.Dockerfile }
+    ports: ["5180:80"]
+    depends_on: [api]
+
+volumes:
+  pgdata:
+  artifacts:

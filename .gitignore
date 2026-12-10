@@ -1,0 +1,15 @@
+# Secrets and run output
+.env
+.artifacts/
+
+# Python
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+
+# UI
+node_modules/
+dist/
