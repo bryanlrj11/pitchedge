@@ -3,6 +3,10 @@
 Events are ordered by time; at equal times a kick-off comes before a version (strictly-before rule).
 State only ever changes on a version event, and a kick-off reads state, so a match's features depend only
 on versions known before it started.
+
+A version's time is `known_at`, the provider's own update time for it (`match_history.provider_updated_at`):
+a backfill receives years of history in one go, so the receive time cannot date old facts. A score that
+was corrected later is used as first reported until the correction's own time.
 """
 
 from __future__ import annotations

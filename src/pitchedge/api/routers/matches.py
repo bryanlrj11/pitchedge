@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Annotated, Any
 
 import numpy as np
@@ -54,6 +54,11 @@ def _summary(r: Any) -> dict[str, Any]:
     }
 
 
+def _utc_midnight(d: date) -> datetime:
+    """Dates in the API are UTC calendar dates; a bare date would be read in the session's time zone."""
+    return datetime.combine(d, time(), tzinfo=UTC)
+
+
 @router.get("/matches", response_model=MatchPage)
 def list_matches(
     db: Db,
@@ -74,10 +79,10 @@ def list_matches(
             params[key] = val
     if date_from is not None:
         where.append("m.kickoff_utc >= :date_from")
-        params["date_from"] = date_from
+        params["date_from"] = _utc_midnight(date_from)
     if date_to is not None:
         where.append("m.kickoff_utc < :date_to")
-        params["date_to"] = date_to + timedelta(days=1)
+        params["date_to"] = _utc_midnight(date_to + timedelta(days=1))
     clause = (" where " + " and ".join(where)) if where else ""
     with db.connect() as conn:
         total = conn.execute(text(f"select count(*) from core.match m{clause}"), params).scalar_one()

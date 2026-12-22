@@ -12,7 +12,7 @@ from pitchedge.world.clock import SimTime, as_utc, round_dates, season_start
 from pitchedge.world.market import make_odds
 from pitchedge.world.mess import draw_mess
 from pitchedge.world.model import Event, League, Mess, Player, Team, TrueMatch, World
-from pitchedge.world.names import LEAGUES, player_name, team_names
+from pitchedge.world.names import LEAGUES, squad_names, team_names
 from pitchedge.world.params import DEFAULT_PARAMS, WorldParams
 from pitchedge.world.schedule import double_round_robin
 
@@ -61,9 +61,9 @@ def simulate(
         for j in range(n_teams):
             t = Team(lg.league_id * 100 + j + 1, lg.league_id, names[li * n_teams + j])
             teams.append(t)
+            names_k = squad_names(rng, len(SQUAD))
             players += [
-                Player(t.team_id * 100 + k + 1, t.team_id, player_name(rng), pos)
-                for k, pos in enumerate(SQUAD)
+                Player(t.team_id * 100 + k + 1, t.team_id, names_k[k], pos) for k, pos in enumerate(SQUAD)
             ]
     squad = {t.team_id: [p for p in players if p.team_id == t.team_id] for t in teams}
 

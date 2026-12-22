@@ -1,7 +1,9 @@
 # 4. Walk-forward evaluation by season
 
 **Decision:** each test season is forecast by models fitted only on earlier seasons. Tuning happens inside
-the training seasons (the last one validates). Nothing is shuffled.
+the training seasons (the last one validates). Nothing is shuffled. Models without as-of inputs
+(Dixon-Coles, base rates) are also refitted weekly inside the test season on results already known, so
+they are compared on equal terms with the models whose features update every match.
 
 **Why:**
 - Football changes over time: teams improve, leagues score more or less. A random split would let a model

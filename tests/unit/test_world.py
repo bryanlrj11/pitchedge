@@ -168,3 +168,20 @@ def test_advance_moves_clock(small: World) -> None:
     before = w.now_dt
     w.advance(1)
     assert w.now == SimTime(4, 11) and w.now_dt > before
+
+
+@pytest.mark.parametrize("seed", [7, 11, 23])
+def test_no_two_players_in_a_squad_share_a_name(seed: int) -> None:
+    w = simulate(seed=seed)
+    for t in w.teams:
+        names = [p.name for p in w.players if p.team_id == t.team_id]
+        assert len(names) == len(set(names)), t.name
+
+
+def test_heavy_favourite_price_stays_above_one() -> None:
+    """A ~97% favourite plus margin would imply more than 100%; books floor the price at 1.01."""
+    from pitchedge.world.market import MIN_PRICE, add_margin
+
+    prices = add_margin(np.array([0.975, 0.017, 0.008]), 0.0642)
+    assert MIN_PRICE == 1.01 and min(prices) >= MIN_PRICE
+    assert 1.0 < sum(1 / x for x in prices) < 1.25

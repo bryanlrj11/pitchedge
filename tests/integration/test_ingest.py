@@ -8,6 +8,7 @@ from sqlalchemy import Engine, func, select, text, update
 
 from pitchedge.db.tables import match, match_history, match_source_id, raw_pull
 from pitchedge.world import World
+from pitchedge.world.feed import FULL_TIME
 
 pytestmark = pytest.mark.integration
 Loaded = tuple[Engine, World, Callable[[], None]]
@@ -77,6 +78,8 @@ def test_scores_match_truth_after_corrections(loaded: Loaded) -> None:
                 continue
             mid = _match_for(engine, m.fixture_id)
             if mid is None or m.ft is None or m.mess.cancelled:
+                continue
+            if m.kickoff_utc + FULL_TIME > world.now_dt:  # postponed into the future: not played yet
                 continue
             row = conn.execute(
                 select(match.c.ft_home, match.c.ft_away, match.c.status).where(match.c.match_id == mid)

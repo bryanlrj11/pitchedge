@@ -10,6 +10,7 @@ from pitchedge.models.grid import grids_from_rates
 
 class BaseRates:
     name = "base_rates"
+    refit_in_season = True  # no as-of inputs: walk-forward refits it through the test season
 
     def fit(self, train: pd.DataFrame) -> None:
         g = train.groupby("league_id")[["ft_home", "ft_away"]].mean()

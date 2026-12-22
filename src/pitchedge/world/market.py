@@ -19,10 +19,13 @@ def _softmax(z: np.ndarray) -> np.ndarray:
     return np.asarray(e / e.sum())
 
 
+MIN_PRICE = 1.01  # books never offer less: a near-certain favourite plus margin would imply over 100%
+
+
 def add_margin(p: np.ndarray, margin: float) -> tuple[float, ...]:
     """Decimal odds with a margin that weighs more on longshots (favourite-longshot bias)."""
     q = p * (1 + margin / 2) + margin / (2 * len(p))
-    return tuple(round(float(1 / x), 2) for x in q)
+    return tuple(max(MIN_PRICE, round(float(1 / x), 2)) for x in q)
 
 
 def make_odds(

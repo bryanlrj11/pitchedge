@@ -27,8 +27,11 @@ services:
       - pgdata:/var/lib/postgresql/data
 
   # The made-up data provider, for running stages one at a time (`pitchedge collect` and so on).
+  # Off by default: it writes the same /data/truth.parquet as the pipeline. Start it with
+  # `docker compose --profile stages up provider` when the pipeline is not running.
   provider:
     <<: *python
+    profiles: ["stages"]
     command: ["sh", "-c", "pitchedge simulate && pitchedge provider"]
     ports: ["8200:8200"]
 

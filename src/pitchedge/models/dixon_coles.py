@@ -75,6 +75,7 @@ def _fit_league(
 
 class DixonColes:
     name = "dixon_coles"
+    refit_in_season = True  # no as-of inputs: walk-forward refits it through the test season
 
     def __init__(self, xi: float = XI) -> None:
         self.xi = xi

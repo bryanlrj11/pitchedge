@@ -49,3 +49,12 @@ def test_mean_kl() -> None:
     p = np.array([[0.5, 0.3, 0.2]])
     assert mean_kl(p, p) == pytest.approx(0.0)
     assert mean_kl(p, np.array([[0.4, 0.3, 0.3]])) > 0
+
+
+def test_bootstrap_chunking_keeps_the_same_draws() -> None:
+    """Resamples are drawn in chunks (bounded memory); the interval must not depend on the chunk size."""
+    rng = np.random.default_rng(9)
+    a, b = rng.normal(0.30, 0.1, 500), rng.normal(0.29, 0.1, 500)
+    one_go = paired_ci(a, b, n_boot=300, chunk=10_000)
+    assert paired_ci(a, b, n_boot=300, chunk=7) == one_go
+    assert paired_ci(a, b, n_boot=300) == one_go

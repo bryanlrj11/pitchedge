@@ -93,6 +93,7 @@ pitchedge serve             # API on :8100
 (cd ui && npm ci && npm run dev)   # app on :5180
 
 pytest                      # integration tests skip if PITCHEDGE_DATABASE_URL is unset
+pytest -m "not slow"        # quick loop: skips the ~7 min residual known-answer test
 ```
 
 Each stage is also its own command: `simulate`, `provider`, `advance`, `collect`, `ingest`, `check`,

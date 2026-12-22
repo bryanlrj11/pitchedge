@@ -45,6 +45,7 @@ pythonpath = ["src"]
 markers = [
     "integration: needs PITCHEDGE_DATABASE_URL (a throwaway Postgres 16)",
     "smoke: runs the whole small demo end to end",
+    "slow: over 30 s each; skip in a quick loop with -m \"not slow\"",
 ]
 filterwarnings = ["ignore::DeprecationWarning"]
 

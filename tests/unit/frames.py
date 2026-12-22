@@ -57,4 +57,5 @@ def world_frame(seed: int = 7, *, small: bool = True, planted: bool = False) -> 
         ],
         history,
     )
-    return matches.drop(columns=["open_1", "open_2", "open_3"]).merge(feats, on="match_id")
+    known = history[["match_id", "known_at"]]
+    return matches.drop(columns=["open_1", "open_2", "open_3"]).merge(feats, on="match_id").merge(known)

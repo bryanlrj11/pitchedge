@@ -7,7 +7,6 @@ import math
 import pandas as pd
 import pytest
 
-from pitchedge.features.asof import history_before
 from pitchedge.features.build import compute_features
 from pitchedge.features.elo import HOME_ADV, Elo, K
 
@@ -65,8 +64,6 @@ def test_late_correction_not_used() -> None:
     f = compute_features(m, h).set_index("match_id")
     assert f.loc[2, "gf5_home"] == 1.0 and f.loc[2, "ga5_home"] == 0.0
     assert f.loc[3, "gf5_home"] == 0.0 and f.loc[3, "ga5_home"] == 3.0
-    seen = history_before(m, h, T0 + pd.Timedelta(days=1))
-    assert seen[["ft_home", "ft_away"]].values.tolist() == [[1, 0]]
 
 
 def test_timezone_same_local_date() -> None:

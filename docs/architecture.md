@@ -30,7 +30,7 @@ flowchart LR
 | `db/` | SQLAlchemy Core tables in four schemas; one Alembic migration | `tables.py` |
 | `ingest/` | Raw pulls to clean tables: id normalisation, team-name resolution, versioned upserts | `load.py` |
 | `quality/` | Nine SQL checks with severities; an error stops the run | `checks.py` |
-| `features/` | Elo, rolling form, rest days, league rates, opening price; as-of by construction | `build.py`, `asof.py` |
+| `features/` | Elo, rolling form, rest days, league rates, opening price; as-of by construction | `build.py` |
 | `markets/` | Margin removal (Shin, multiplicative) and grid -> market prices | `devig.py`, `grid.py` |
 | `models/` | Base rates, Elo, Dixon-Coles, LightGBM, a small PyTorch net; one grid contract | `registry.py`, `grid.py` |
 | `tuning/` | Optuna search inside training seasons only | `search.py` |
@@ -50,10 +50,11 @@ flowchart LR
 
 ## Processes
 
-`docker compose up` runs five services: `db` (Postgres 16), `provider`, `pipeline` (one-shot
-`pitchedge demo`), `api` (port 8100, waits for the pipeline to finish) and `ui` (nginx on port 5180,
-proxying `/api/` to the API). The demo runs its own in-process provider, so the `provider` service is for
-running the stages one at a time.
+`docker compose up` runs four services: `db` (Postgres 16), `pipeline` (one-shot `pitchedge demo`), `api`
+(port 8100, waits for the pipeline to finish) and `ui` (nginx on port 5180, proxying `/api/` to the API).
+The demo runs its own in-process provider. A fifth service, `provider`, is for running the stages one at a
+time; it sits behind the `stages` profile (`docker compose --profile stages up provider`) because it writes
+the same truth file as the pipeline, so the two must not run together.
 
 See also: [data pipeline](data-pipeline.md), [features and leakage](features-and-leakage.md),
 [evaluation](evaluation.md), [decisions](decisions/).

@@ -48,6 +48,7 @@ def _model_probs(frame: pd.DataFrame) -> pd.DataFrame:
     return pd.concat(out)
 
 
+@pytest.mark.slow
 @pytest.mark.parametrize("seed", [1, 2, 3])
 @pytest.mark.parametrize("planted", [True, False])
 def test_residual_known_answer(seed: int, planted: bool) -> None:

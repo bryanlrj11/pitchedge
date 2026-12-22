@@ -131,6 +131,16 @@ def player_name(rng: np.random.Generator) -> str:
     return f"{rng.choice(_FIRST)} {rng.choice(_LAST)}"
 
 
+def squad_names(rng: np.random.Generator, n: int) -> list[str]:
+    """n player names, no two alike (a repeat is redrawn)."""
+    names: list[str] = []
+    while len(names) < n:
+        name = player_name(rng)
+        if name not in names:
+            names.append(name)
+    return names
+
+
 def strip_accents(s: str) -> str:
     return "".join(c for c in unicodedata.normalize("NFKD", s) if not unicodedata.combining(c)).replace(
         "œ", "oe"

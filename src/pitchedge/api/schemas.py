@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
-from datetime import datetime
-from typing import Any
+from datetime import UTC, datetime
+from typing import Annotated, Any
 
-from pydantic import BaseModel
+from pydantic import AfterValidator, BaseModel
+
+# Times always leave the API in UTC, whatever time zone the database session uses.
+UtcDatetime = Annotated[datetime, AfterValidator(lambda d: d.astimezone(UTC))]
 
 
 class Health(BaseModel):
@@ -26,7 +29,7 @@ class MatchSummary(BaseModel):
     league: str
     season: int
     round: int
-    kickoff_utc: datetime
+    kickoff_utc: UtcDatetime
     status: str
     home: str
     away: str
@@ -88,8 +91,8 @@ class ModelReport(BaseModel):
 class PipelineRun(BaseModel):
     run_id: int
     stage: str
-    started_at: datetime
-    ended_at: datetime | None
+    started_at: UtcDatetime
+    ended_at: UtcDatetime | None
     status: str
     rows_in: int | None
     rows_out: int | None
@@ -101,13 +104,13 @@ class QualityCheck(BaseModel):
     severity: str
     passed: bool
     detail: str
-    checked_at: datetime
+    checked_at: UtcDatetime
 
 
 class NameReview(BaseModel):
     league_id: int
     label: str
-    first_seen: datetime
+    first_seen: UtcDatetime
     resolved_team_id: int | None
 
 

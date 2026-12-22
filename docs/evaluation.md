@@ -7,7 +7,11 @@ close is the truth seen through small noise, and no model sees the truth).
 ## Walk-forward by season
 
 For each test season (3 to 6), every model is fitted on all earlier seasons only and forecasts every match
-of the test season. Optuna tunes LightGBM and the net (10 trials each; 3 for `--small`) inside the training
+of the test season. Elo, LightGBM and the net read in-season form through their as-of features, so one fit
+per season is enough. Dixon-Coles and base rates have no such inputs and would stay frozen at the season's
+start, so they are refitted every 7 days through the test season on every result known before that week's
+first kick-off (a score is "known" from its provider update time, so a later correction is not used early).
+Optuna tunes LightGBM and the net (10 trials each; 3 for `--small`) inside the training
 seasons: the last training season is the validation set, so the test season never influences a choice.
 The settings it picks are logged with the run. Code: `evaluation/walkforward.py`, `tuning/search.py`.
 
@@ -63,18 +67,19 @@ wrong" from "the result was unlucky".
 
 ## Results on the made-up world
 
-From the default demo (seed 7, 4 test seasons, 4,047 paired matches). RPS, lower is better:
+From the default demo (seed 7, 4 test seasons, 4,028 paired matches). RPS, lower is better:
 
 | Model | RPS | Minus close [95% CI] | KL from truth | Residual test |
 |---|---|---|---|---|
-| **Closing price (Shin)** | **0.2095** | reference | 0.0032 | - |
-| Opening price (Shin) | 0.2105 | +0.0009 [+0.0002, +0.0017] | 0.0079 | - |
-| LightGBM | 0.2121 | +0.0026 [+0.0014, +0.0038] | 0.0109 | NO SIGNAL |
-| Neural net | 0.2134 | +0.0039 [+0.0024, +0.0053] | 0.0144 | NO SIGNAL |
-| Elo | 0.2164 | +0.0069 [+0.0047, +0.0091] | 0.0273 | NO SIGNAL |
-| Dixon-Coles | 0.2197 | +0.0101 [+0.0076, +0.0128] | 0.0324 | NO SIGNAL |
-| Base rates | 0.2270 | +0.0174 [+0.0141, +0.0204] | 0.0502 | NO SIGNAL |
+| **Closing price (Shin)** | **0.2071** | reference | 0.0032 | - |
+| Opening price (Shin) | 0.2074 | +0.0003 [-0.0005, +0.0010] | 0.0077 | - |
+| LightGBM | 0.2098 | +0.0027 [+0.0011, +0.0040] | 0.0134 | NO SIGNAL |
+| Neural net | 0.2108 | +0.0037 [+0.0021, +0.0053] | 0.0172 | NO SIGNAL |
+| Dixon-Coles | 0.2135 | +0.0064 [+0.0042, +0.0089] | 0.0247 | NO SIGNAL |
+| Elo | 0.2136 | +0.0065 [+0.0044, +0.0088] | 0.0286 | NO SIGNAL |
+| Base rates | 0.2264 | +0.0193 [+0.0160, +0.0228] | 0.0618 | NO SIGNAL |
 
 The close beats every model, as designed. LightGBM comes nearest, and the residual test finds nothing in any
-model that the close does not already know. For results on real football data, see
+model that the close does not already know. Dixon-Coles and Elo tie once Dixon-Coles is refitted weekly; fitted
+once per season it trailed Elo by about 0.003. For results on real football data, see
 [results](results.md).

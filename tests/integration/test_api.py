@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import Engine
+from sqlalchemy import Engine, create_engine
 
 from pitchedge.api import create_api
 from pitchedge.evaluation import report, walkforward
@@ -53,6 +53,24 @@ def test_matches_filters(api: TestClient) -> None:
     assert api.get("/matches", params={"limit": 501}).status_code == 422
     upcoming = api.get("/matches", params={"status": "scheduled", "season": 4}).json()["items"]
     assert upcoming and all(m["ft_home"] is None for m in upcoming)
+
+
+def test_date_filter_ignores_session_timezone(api: TestClient, db_url: str) -> None:
+    """Dates are UTC calendar dates whatever the database session's time zone (here UTC+14)."""
+    late = next(
+        m
+        for m in api.get("/matches", params={"season": 4, "limit": 500}).json()["items"]
+        if int(m["kickoff_utc"][11:13]) >= 11
+    )
+    day = late["kickoff_utc"][:10]
+    far_east = create_engine(db_url, connect_args={"options": "-c timezone=Pacific/Kiritimati"})
+    with TestClient(create_api(far_east)) as client:
+        items = client.get("/matches", params={"date_from": day, "date_to": day, "limit": 500}).json()[
+            "items"
+        ]
+    far_east.dispose()
+    assert late["match_id"] in {m["match_id"] for m in items}
+    assert all(m["kickoff_utc"][:10] == day for m in items)
 
 
 def test_match_detail_has_grid_and_markets(api: TestClient) -> None:
